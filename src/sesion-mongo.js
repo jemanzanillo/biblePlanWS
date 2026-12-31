@@ -19,10 +19,18 @@ export async function conectarMongo() {
     try {
         await mongoose.connect(uri, { serverSelectionTimeoutMS: 15000 });
     } catch (e) {
-        throw new Error(
-            `No se pudo conectar a MongoDB (${e.message}). ` +
-            'Si es Atlas gratis, revisa que el cluster no esté pausado.');
+        throw new Error(`No se pudo conectar a MongoDB (${e.message}). ${pistaMongo(e.message)}`);
     }
+}
+
+export function pistaMongo(mensaje) {
+    if (/bad auth|authentication failed/i.test(mensaje)) {
+        return 'Atlas rechazó el usuario o la clave de MONGODB_URI: revísalos en Database Access.';
+    }
+    if (/ENOTFOUND|querySrv/i.test(mensaje)) {
+        return 'No existe ese servidor: copia la URI real de Atlas (Connect > Drivers).';
+    }
+    return 'Revisa que el cluster no esté pausado y que Network Access permita tu IP (0.0.0.0/0).';
 }
 
 export const desconectarMongo = () => mongoose.disconnect();

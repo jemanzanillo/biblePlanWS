@@ -64,6 +64,13 @@ test('el log oculta todo menos los últimos 4 dígitos', () => {
     assert.equal(ocultar('120363012345678901@g.us'), '••••••••••••••8901@g.us');
 });
 
+test('la pista de MongoDB distingue clave mala, servidor inexistente y cluster caído', async () => {
+    const { pistaMongo } = await import('../src/sesion-mongo.js');
+    assert.match(pistaMongo('bad auth : Authentication failed.'), /usuario o la clave/);
+    assert.match(pistaMongo('querySrv ENOTFOUND _mongodb._tcp.cluster0.abcde'), /No existe ese servidor/);
+    assert.match(pistaMongo('Server selection timed out after 15000 ms'), /pausado/);
+});
+
 test('destinatarios: acepta varios formatos y la variable vieja', () => {
     assert.deepEqual(
         leerDestinatarios({ DESTINATARIOS: '+1 809-555-0001, 18295550002@c.us ,' }),

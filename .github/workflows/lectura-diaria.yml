@@ -1,0 +1,41 @@
+name: Lectura diaria
+
+# Disparo principal: un cron externo (cron-job.org) llama a workflow_dispatch
+# a las 5:45 AM de RD. El schedule de GitHub llega tarde o se salta días, así que
+# solo queda de respaldo: si el envío ya se hizo, enviar.js no repite.
+on:
+  schedule:
+    # 10:23 UTC = 6:23 AM en RD (UTC-4 todo el año). Respaldo.
+    - cron: '23 10 * * *'
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: 'Enviar aunque hoy ya se haya enviado'
+        type: boolean
+        default: false
+
+# Nunca dos envíos a la vez (por ejemplo, el programado y uno manual).
+concurrency:
+  group: lectura-diaria
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev
+      - name: Enviar lectura
+        run: node enviar.js
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          DESTINATARIOS: ${{ secrets.DESTINATARIOS }}
+          FORZAR: ${{ inputs.forzar }}

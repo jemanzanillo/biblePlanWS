@@ -1,24 +1,25 @@
 {
   "name": "bibleplan",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "version": "2.0.0",
+  "description": "Envía por WhatsApp la lectura bíblica diaria del plan anual.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
   },
-  "keywords": [],
-  "author": "",
+  "scripts": {
+    "enviar": "node enviar.js",
+    "prueba": "node enviar.js --prueba",
+    "vincular": "node vincular.js",
+    "grupos": "node grupos.js",
+    "test": "node --test"
+  },
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "@whiskeysockets/baileys": "7.3.1",
     "dotenv": "^17.2.3",
-    "express": "^5.2.1",
-    "mongoose": "^9.1.2",
-    "node-cron": "^4.2.1",
-    "node-fetch": "^2.7.0",
+    "mongoose": "^9.14.2",
     "pino": "^10.1.0",
-    "qrcode": "^1.5.4",
     "qrcode-terminal": "^0.12.0"
   }
 }

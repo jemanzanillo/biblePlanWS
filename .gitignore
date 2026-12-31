@@ -1,18 +1,17 @@
-# --- Dependencias (No subir, pesan mucho) ---
+# Dependencias
 node_modules/
 
-# --- Seguridad (¡CRÍTICO! Contiene tus números) ---
+# Secretos: números de teléfono y conexión a MongoDB
 .env
+.env.*
+!.env.example
 
-# --- Sesión de WhatsApp ---
-# Esto contiene tus credenciales de acceso.
-# Es mejor no subirlo a GitHub para evitar que alguien más use tu sesión.
+# Sesiones de WhatsApp locales (dan acceso a la cuenta)
+auth_info*/
 .wwebjs_auth/
 .wwebjs_cache/
 
-# --- Logs y archivos de sistema ---
+# Logs y archivos del sistema
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 .DS_Store
 Thumbs.db

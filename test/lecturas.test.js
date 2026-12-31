@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { armarMensaje, cargarPlan, fechaEnRD, leerDestinatarios } from '../src/lecturas.js';
+import { armarMensaje, cargarPlan, esGrupo, fechaEnRD, leerDestinatarios, ocultar } from '../src/lecturas.js';
 
 const plan = cargarPlan();
 // 6:00 AM en RD = 10:00 UTC (RD no tiene horario de verano).
@@ -45,6 +45,23 @@ test('año bisiesto: el 28 anuncia el repaso y el 29 manda el repaso', () => {
     const dia29 = armarMensaje(plan, aLas6RD('2028-02-29')).texto;
     assert.match(dia29, /Hoy \(29-02\):\* Día de repaso/);
     assert.match(dia29, /Mañana \(01-03\):\* Deuteronomio 15-16/);
+});
+
+test('destinatarios: mezcla números y grupos sin convertir el grupo en número', () => {
+    const jids = leerDestinatarios({
+        DESTINATARIOS: '18095550001, 120363012345678901@g.us,1809555000-1612345678@G.US, 18095550001',
+    });
+    assert.deepEqual(jids, [
+        '18095550001@s.whatsapp.net',
+        '120363012345678901@g.us',
+        '1809555000-1612345678@g.us',
+    ]);
+    assert.deepEqual(jids.map(esGrupo), [false, true, true]);
+});
+
+test('el log oculta todo menos los últimos 4 dígitos', () => {
+    assert.equal(ocultar('18095550001@s.whatsapp.net'), '•••••••0001@s.whatsapp.net');
+    assert.equal(ocultar('120363012345678901@g.us'), '••••••••••••••8901@g.us');
 });
 
 test('destinatarios: acepta varios formatos y la variable vieja', () => {

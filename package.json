@@ -11,6 +11,7 @@
     "enviar": "node enviar.js",
     "prueba": "node enviar.js --prueba",
     "vincular": "node vincular.js",
+    "grupos": "node grupos.js",
     "test": "node --test"
   },
   "license": "ISC",

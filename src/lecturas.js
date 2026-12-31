@@ -46,13 +46,25 @@ export function armarMensaje(plan, instante = new Date()) {
     return { hoy, texto };
 }
 
-// "1809 555-1234, +1829..." -> ["18095551234@s.whatsapp.net", ...]
+// Números y grupos separados por coma:
+// "1809 555-1234, 120363...@g.us" -> ["18095551234@s.whatsapp.net", "120363...@g.us"]
 export function leerDestinatarios(env = process.env) {
     const lista = env.DESTINATARIOS
         ? env.DESTINATARIOS.split(',')
         : [env.NUMERO_UNO, env.NUMERO_DOS];
-    return lista
-        .map((n) => (n ?? '').split('@')[0].replace(/\D/g, ''))
-        .filter(Boolean)
-        .map((n) => `${n}@s.whatsapp.net`);
+    const jids = lista.map((entrada) => {
+        const texto = (entrada ?? '').trim();
+        const [parte, dominio] = texto.split('@');
+        const digitos = parte.replace(/\D/g, '');
+        if (!digitos) return null;
+        // Grupo: "120363...@g.us" (o el formato viejo "1809...-1612345678@g.us")
+        if (dominio?.toLowerCase() === 'g.us') return `${parte.replace(/[^\d-]/g, '')}@g.us`;
+        return `${digitos}@s.whatsapp.net`;
+    });
+    return [...new Set(jids.filter(Boolean))];
 }
+
+export const esGrupo = (jid) => jid.endsWith('@g.us');
+
+// Para el log público: deja ver solo los últimos 4 dígitos.
+export const ocultar = (jid) => jid.replace(/\d(?=[\d-]{4,}@)/g, '•');

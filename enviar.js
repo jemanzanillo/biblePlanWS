@@ -5,7 +5,7 @@
 //   node enviar.js --forzar   envía aunque hoy ya se haya enviado
 //   node enviar.js --prueba   solo muestra el mensaje, sin conectarse a nada
 import 'dotenv/config';
-import { armarMensaje, cargarPlan, claveEnvio, leerDestinatarios } from './src/lecturas.js';
+import { armarMensaje, cargarPlan, claveEnvio, esGrupo, leerDestinatarios, ocultar } from './src/lecturas.js';
 
 const args = process.argv.slice(2);
 const forzar = args.includes('--forzar') || process.env.FORZAR === 'true';
@@ -51,14 +51,18 @@ try {
 
         const enviados = [];
         for (const jid of destinatarios) {
-            const oculto = jid.replace(/\d(?=\d{4,}@)/g, '•'); // no publicar números en el log
+            // El repo es público: el log no muestra números ni IDs de grupo completos.
+            const oculto = `${esGrupo(jid) ? 'grupo' : 'número'} ${ocultar(jid)}`;
             try {
                 await enviarConAcuse(sock, jid, mensaje.texto);
                 enviados.push(jid);
                 console.log(`✅ Enviado a ${oculto}`);
             } catch (e) {
                 fallos++;
-                console.error(`❌ Falló el envío a ${oculto}: ${e.message}`);
+                const pista = esGrupo(jid)
+                    ? ' (¿el bot sigue en el grupo? Si solo los admins pueden escribir, debe ser admin)'
+                    : '';
+                console.error(`❌ Falló el envío a ${oculto}: ${e.message}${pista}`);
             }
             await new Promise((r) => setTimeout(r, 1500));
         }

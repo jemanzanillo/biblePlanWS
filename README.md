@@ -11,6 +11,7 @@ No hay servidor encendido. Una vez al día GitHub Actions corre `enviar.js`, que
 | `lecturas.json` | El plan: `"DD-MM": "Libro capítulos"`, 366 días (el 29 de febrero es día de repaso). |
 | `enviar.js` | Arma el mensaje en hora de RD, envía a cada destinatario y espera el acuse del servidor. No repite si ese día ya se envió. |
 | `vincular.js` | Se corre en tu PC una sola vez: muestra el QR y guarda la sesión en MongoDB. |
+| `grupos.js` | Se corre en tu PC: lista los grupos del bot con el ID que va en `DESTINATARIOS`. |
 | `.github/workflows/lectura-diaria.yml` | El workflow que corre `enviar.js`. |
 | `src/` | Fechas y mensaje (`lecturas.js`), sesión en MongoDB (`sesion-mongo.js`), conexión y envío (`conexion.js`). |
 
@@ -32,9 +33,11 @@ Si un envío falla, el workflow termina en rojo y GitHub te avisa por correo.
 
 3. **Probar en la PC:** `npm run prueba` muestra el mensaje de hoy sin enviarlo; `npm run enviar` lo envía de verdad.
 
-4. **Secrets en GitHub** (Settings > Secrets and variables > Actions): `MONGODB_URI` y `DESTINATARIOS` (números con código de país, separados por coma).
+4. **Grupos (opcional).** Agrega el número del bot a cada grupo y corre `npm run grupos`: muestra el nombre y el ID de cada uno (termina en `@g.us`). Si el grupo solo deja escribir a los administradores, el bot tiene que ser administrador; el listado avisa cuando no lo es.
 
-5. **Disparo diario.** El `schedule` de GitHub Actions suele llegar tarde y a veces se salta días, así que queda solo como respaldo (6:23 AM). El disparo principal lo hace [cron-job.org](https://cron-job.org) (gratis):
+5. **Secrets en GitHub** (Settings > Secrets and variables > Actions): `MONGODB_URI` y `DESTINATARIOS`, con números (código de país incluido) e IDs de grupo separados por coma, por ejemplo `1809XXXXXXX,120363XXXXXXXXXXXX@g.us`.
+
+6. **Disparo diario.** El `schedule` de GitHub Actions suele llegar tarde y a veces se salta días, así que queda solo como respaldo (6:23 AM). El disparo principal lo hace [cron-job.org](https://cron-job.org) (gratis):
 
    - Crea un token *fine-grained* en GitHub con acceso solo a este repositorio y el permiso **Actions: Read and write**.
    - En cron-job.org crea un trabajo diario a las 5:45 en la zona `America/Santo_Domingo`:
@@ -43,7 +46,7 @@ Si un envío falla, el workflow termina en rojo y GitHub te avisa por correo.
      - Encabezados: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`
    - Si responde `204`, quedó.
 
-6. **Envío manual:** pestaña Actions > Lectura diaria > Run workflow. Marca «forzar» para repetir el envío de un día que ya salió.
+7. **Envío manual:** pestaña Actions > Lectura diaria > Run workflow. Marca «forzar» para repetir el envío de un día que ya salió.
 
 ## Desarrollo
 
@@ -51,7 +54,7 @@ Si un envío falla, el workflow termina en rojo y GitHub te avisa por correo.
 npm test
 ```
 
-Los tests cubren el cambio de año, el 29 de febrero en años bisiestos y normales, la hora de RD y el formato de los números.
+Los tests cubren el cambio de año, el 29 de febrero en años bisiestos y normales, la hora de RD, el formato de números y grupos, y que el log no muestre los IDs completos.
 
 ## Nota legal
 

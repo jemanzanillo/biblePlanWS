@@ -1,93 +1,58 @@
-# 📖 Bible Plan WhatsApp Bot
+# Bible Plan WhatsApp Bot
 
-Un bot automatizado de WhatsApp diseñado para enviar diariamente la porción de lectura bíblica correspondiente a un plan anual. Construido con Node.js y la librería `whatsapp-web.js`.
+Envía cada mañana por WhatsApp la lectura bíblica del día y la de mañana, según el plan anual de `lecturas.json`.
 
-El bot es capaz de funcionar tanto en la nube (Deploy en Render) como en modo local (PC), y soporta múltiples destinatarios.
+No hay servidor encendido. Una vez al día GitHub Actions corre `enviar.js`, que se conecta a WhatsApp con la sesión guardada en MongoDB, envía el mensaje y se desconecta. Usa [Baileys](https://github.com/WhiskeySockets/Baileys), un cliente no oficial de WhatsApp Web.
 
-## 🚀 Características
+## Cómo funciona
 
-* **📅 Envío Automático:** Programado para enviar mensajes diariamente a una hora específica.
-* **👥 Multi-destinatario:** Envía el plan de lectura a múltiples números configurados.
-* **☁️ Cloud Ready:** Optimizado para despliegue gratuito en Render usando Docker y Puppeteer.
-* **📱 Escaneo Web:** Genera una página web (`/qr`) para escanear el código QR fácilmente desde la nube.
-* **💻 Modo Respaldo:** Incluye un script para ejecución local ligera en caso de fallos del servidor.
-* **🔒 Seguro:** Manejo de números telefónicos mediante variables de entorno (`.env`).
+| Pieza | Qué hace |
+| --- | --- |
+| `lecturas.json` | El plan: `"DD-MM": "Libro capítulos"`, 366 días (el 29 de febrero es día de repaso). |
+| `enviar.js` | Arma el mensaje en hora de RD, envía a cada destinatario y espera el acuse del servidor. No repite si ese día ya se envió. |
+| `vincular.js` | Se corre en tu PC una sola vez: muestra el QR y guarda la sesión en MongoDB. |
+| `.github/workflows/lectura-diaria.yml` | El workflow que corre `enviar.js`. |
+| `src/` | Fechas y mensaje (`lecturas.js`), sesión en MongoDB (`sesion-mongo.js`), conexión y envío (`conexion.js`). |
 
-## 🛠️ Tecnologías
+Si un envío falla, el workflow termina en rojo y GitHub te avisa por correo.
 
-* [Node.js](https://nodejs.org/)
-* [whatsapp-web.js](https://wwebjs.dev/) - Cliente de WhatsApp.
-* [Express](https://expressjs.com/) - Servidor web para mantener vivo el servicio en Render.
-* [Puppeteer](https://pptr.dev/) - Navegador Headless para la automatización.
-* [node-cron](https://www.npmjs.com/package/node-cron) - Programador de tareas.
+## Puesta en marcha
 
-## 📋 Requisitos Previos
+1. **MongoDB Atlas.** Un cluster gratis basta. Atlas pausa los clusters gratis que pasan mucho tiempo sin uso: si está pausado, reanúdalo en el panel. Copia la cadena de conexión.
 
-* Node.js v18 o superior.
-* Una cuenta de WhatsApp (se recomienda un número secundario, aunque funciona con el personal).
-* Git.
+2. **Vincular WhatsApp** (en tu PC, con Node 20 o superior):
 
-## ⚙️ Instalación y Configuración
+   ```powershell
+   npm install
+   copy .env.example .env   # y llena MONGODB_URI y DESTINATARIOS
+   npm run vincular
+   ```
 
-1.  **Clonar el repositorio:**
-    ```bash
-    git clone [https://github.com/jemanzanillo/biblePlanWS.git](https://github.com/jemanzanillo/biblePlanWS.git)
-    cd biblePlanWS
-    ```
+   Escanea el QR desde el teléfono del bot (WhatsApp > Dispositivos vinculados). Si la sesión vieja ya no sirve, usa `npm run vincular -- --nueva`.
 
-2.  **Instalar dependencias:**
-    ```bash
-    npm install
-    ```
+3. **Probar en la PC:** `npm run prueba` muestra el mensaje de hoy sin enviarlo; `npm run enviar` lo envía de verdad.
 
-3.  **Configurar Variables de Entorno:**
-    Crea un archivo `.env` en la raíz del proyecto (este archivo **NO** debe subirse a GitHub) y agrega tus números:
-    ```env
-    PORT=3000
-    NUMERO_UNO=1809xxxxxxx@c.us
-    NUMERO_DOS=1829xxxxxxx@c.us
-    ```
-    *Nota: El formato del número debe incluir el código de país y terminar en `@c.us`.*
+4. **Secrets en GitHub** (Settings > Secrets and variables > Actions): `MONGODB_URI` y `DESTINATARIOS` (números con código de país, separados por coma).
 
-## 🏃‍♂️ Ejecución
+5. **Disparo diario.** El `schedule` de GitHub Actions suele llegar tarde y a veces se salta días, así que queda solo como respaldo (6:23 AM). El disparo principal lo hace [cron-job.org](https://cron-job.org) (gratis):
 
-### Opción A: Modo Nube (Render / Servidor)
-Este modo levanta un servidor Express y está optimizado para Docker.
+   - Crea un token *fine-grained* en GitHub con acceso solo a este repositorio y el permiso **Actions: Read and write**.
+   - En cron-job.org crea un trabajo diario a las 5:45 en la zona `America/Santo_Domingo`:
+     - URL: `https://api.github.com/repos/jemanzanillo/biblePlanWS/actions/workflows/lectura-diaria.yml/dispatches`
+     - Método `POST`, cuerpo `{"ref":"main"}`
+     - Encabezados: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`
+   - Si responde `204`, quedó.
 
-1.  Ejecuta el comando:
-    ```bash
-    node index.js
-    ```
-2.  Abre tu navegador en `http://localhost:3000/qr` para escanear el código.
+6. **Envío manual:** pestaña Actions > Lectura diaria > Run workflow. Marca «forzar» para repetir el envío de un día que ya salió.
 
-### Opción B: Modo Local (Respaldo en PC)
-Este modo es ligero y muestra el QR directamente en la terminal. Ideal si el servidor falla.
+## Desarrollo
 
-1.  Ejecuta el comando:
-    ```bash
-    node local.js
-    ```
-2.  Escanea el código QR que aparecerá en la terminal.
+```powershell
+npm test
+```
 
-## ☁️ Despliegue en Render
+Los tests cubren el cambio de año, el 29 de febrero en años bisiestos y normales, la hora de RD y el formato de los números.
 
-Este proyecto incluye un `Dockerfile` configurado para Render.
+## Nota legal
 
-1.  Crea un nuevo **Web Service** en Render conectado a este repositorio.
-2.  Selecciona el entorno **Docker**.
-3.  En la sección "Environment Variables", agrega las claves `NUMERO_UNO` y `NUMERO_DOS` con sus respectivos valores.
-4.  Una vez desplegado, entra a la URL de tu servicio agregando `/qr` al final (ej: `https://mi-bot.onrender.com/qr`) para vincular WhatsApp.
-
-## 📂 Estructura de Archivos Relevantes
-
-* `index.js`: Punto de entrada para el servidor (Nube).
-* `local.js`: Punto de entrada para ejecución local (PC).
-* `lecturas.json`: Base de datos con el plan de lectura (Fecha: Pasaje).
-* `Dockerfile`: Configuración para instalar Chrome y dependencias en Linux.
-
-## ⚠️ Nota Legal
-
-Este proyecto no está afiliado, asociado, autorizado, respaldado ni conectado oficialmente de ninguna manera con WhatsApp o Meta. Es un proyecto educativo y de uso personal.
-
----
-Hecho con ❤️ para el estudio de la Palabra.
+Proyecto personal, sin relación con WhatsApp ni Meta. Baileys no es un cliente oficial: WhatsApp puede bloquear números que lo usen, así que conviene un número dedicado para el bot.

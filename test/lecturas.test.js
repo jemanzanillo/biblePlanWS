@@ -71,6 +71,13 @@ test('la pista de MongoDB distingue clave mala, servidor inexistente y cluster c
     assert.match(pistaMongo('Server selection timed out after 15000 ms'), /pausado/);
 });
 
+test('una sesión vinculada por QR cuenta aunque registered sea false', async () => {
+    const { sesionVinculada } = await import('../src/sesion-mongo.js');
+    assert.equal(sesionVinculada({ registered: false, me: { id: '18095550001:5@s.whatsapp.net' } }), true);
+    assert.equal(sesionVinculada({ registered: false }), false);
+    assert.equal(sesionVinculada(null), false);
+});
+
 test('destinatarios: acepta varios formatos y la variable vieja', () => {
     assert.deepEqual(
         leerDestinatarios({ DESTINATARIOS: '+1 809-555-0001, 18295550002@c.us ,' }),

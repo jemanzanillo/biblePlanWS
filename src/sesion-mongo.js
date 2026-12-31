@@ -47,6 +47,10 @@ export async function borrarSesion() {
     await Auth.deleteMany({});
 }
 
+// Hay sesión cuando creds.me existe, que es lo que Baileys usa para entrar sin QR.
+// (creds.registered no sirve: vinculando por QR se queda en false.)
+export const sesionVinculada = (creds) => Boolean(creds?.me?.id);
+
 // Reemplaza a useMultiFileAuthState guardando la sesión en MongoDB.
 export async function usarSesionMongo() {
     const pendientes = new Set();
@@ -67,8 +71,7 @@ export async function usarSesionMongo() {
     const creds = (await leer('creds')) ?? initAuthCreds();
 
     return {
-        // registered queda en true cuando el teléfono ya escaneó el QR.
-        vinculada: Boolean(creds.registered),
+        vinculada: sesionVinculada(creds),
         state: {
             creds,
             keys: {

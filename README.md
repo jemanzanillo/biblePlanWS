@@ -9,6 +9,7 @@ No hay servidor encendido. Una vez al día GitHub Actions corre `enviar.js`, que
 | Pieza | Qué hace |
 | --- | --- |
 | `lecturas.json` | El plan: `"DD-MM": "Libro capítulos"`, 366 días (el 29 de febrero es día de repaso). |
+| `scripts/plan_desde_pdf.py` | Regenera `lecturas.json` desde el PDF del plan anual: `python -I scripts/plan_desde_pdf.py plan-de-lectura-de-la-biblia.pdf lecturas.json` (requiere pdfplumber; corrige erratas conocidas del PDF y falla si falta un día). |
 | `enviar.js` | Arma el mensaje en hora de RD, envía a cada destinatario y espera el acuse del servidor. No repite si ese día ya se envió. |
 | `vincular.js` | Se corre en tu PC una sola vez: muestra el QR y guarda la sesión en MongoDB. |
 | `grupos.js` | Se corre en tu PC: lista los grupos del bot con el ID que va en `DESTINATARIOS`. |

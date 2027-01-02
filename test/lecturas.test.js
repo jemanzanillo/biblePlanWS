@@ -17,9 +17,13 @@ test('el plan tiene los 366 días, incluido el 29 de febrero', () => {
     }
 });
 
-test('correcciones contra la tarjeta: Levítico 16 y 2 Crónicas 5', () => {
-    assert.equal(plan['05-02'], 'Levítico 14-16');
-    assert.equal(plan['11-05'], '2 Crónicas 5-7');
+test('plan 2027: lecturas tomadas del PDF, con erratas corregidas', () => {
+    assert.equal(plan['19-01'], 'Éxodo 1-3'); // el PDF dice "Exodo"
+    assert.equal(plan['03-05'], '2 Reyes 25 - 1 Crónicas 1');
+    assert.equal(plan['07-07'], 'Salmos 119:1-88');
+    assert.equal(plan['23-09'], 'Habacuc 1 - Sofonías 3'); // el PDF dice "Habacub"
+    assert.equal(plan['25-09'], 'Zacarías 4-9'); // el PDF dice "Zacacarías"
+    assert.equal(plan['12-12'], '2 Tesalonicenses 1 - 1 Timoteo 2'); // el PDF dice "1 Timot."
 });
 
 test('la fecha se toma en hora de RD, no en UTC', () => {
@@ -35,7 +39,7 @@ test('31 de diciembre anuncia el 1 de enero como mañana', () => {
 
 test('año normal: el 28 de febrero salta al 1 de marzo', () => {
     const { texto } = armarMensaje(plan, aLas6RD('2027-02-28'));
-    assert.match(texto, /Mañana \(01-03\):\* Deuteronomio 15-16/);
+    assert.match(texto, /Mañana \(01-03\):\* Deuteronomio 5-7/);
     assert.doesNotMatch(texto, /29-02/);
 });
 
@@ -44,7 +48,7 @@ test('año bisiesto: el 28 anuncia el repaso y el 29 manda el repaso', () => {
     assert.match(dia28, /Mañana \(29-02\):\* Día de repaso/);
     const dia29 = armarMensaje(plan, aLas6RD('2028-02-29')).texto;
     assert.match(dia29, /Hoy \(29-02\):\* Día de repaso/);
-    assert.match(dia29, /Mañana \(01-03\):\* Deuteronomio 15-16/);
+    assert.match(dia29, /Mañana \(01-03\):\* Deuteronomio 5-7/);
 });
 
 test('destinatarios: mezcla números y grupos sin convertir el grupo en número', () => {
